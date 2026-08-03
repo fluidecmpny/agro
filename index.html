@@ -1,515 +1,198 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cadrage UX & Architecture — Médiathèque Vigne</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Épreuve hors ligne</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#155e75">
 <style>
-  :root {
-    --bg: #F9F7F3;
-    --surface: #FFFFFF;
-    --border: #E2DDD3;
-    --accent: #7A2021;
-    --accent-light: #9E2A2B;
-    --text-main: #2D2A26;
-    --muted: #6B655B;
-    --leaf: #5B7053;
-    --leaf-light: #7A9370;
-    --radius: 8px;
-    --shadow: 0 4px 12px rgba(45, 42, 38, 0.04);
+  :root { color-scheme: light dark; --bg:#fff; --fg:#111; --mut:#666; --line:#ddd; --card:#f6f6f6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111; --fg:#eee; --mut:#999; --line:#333; --card:#1b1b1b; }
   }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    background: var(--bg);
-    color: var(--text-main);
-    font-family: 'Inter', sans-serif;
-    font-weight: 400;
-    min-height: 100vh;
-    position: relative;
-    overflow-x: hidden;
-    line-height: 1.6;
-  }
-
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.02'/%3E%3C/svg%3E");
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .container {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 60px 24px 100px;
-    position: relative;
-    z-index: 1;
-  }
-
-  /* Header */
-  .header {
-    margin-bottom: 56px;
-    text-align: center;
-  }
-
-  .tag {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--leaf);
-    background: rgba(91, 112, 83, 0.1);
-    padding: 6px 14px;
-    border-radius: 20px;
-    margin-bottom: 24px;
-  }
-
-  h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(32px, 5vw, 48px);
-    color: var(--text-main);
-    margin-bottom: 16px;
-    font-weight: 700;
-  }
-
-  h1 em {
-    color: var(--accent);
-    font-style: italic;
-  }
-
-  .subtitle {
-    color: var(--muted);
-    font-size: 16px;
-    max-width: 600px;
-    margin: 0 auto;
-  }
-
-  /* Sections */
-  .section {
-    background: var(--surface);
-    border-radius: 12px;
-    padding: 32px 40px;
-    margin-bottom: 32px;
-    box-shadow: var(--shadow);
-    border: 1px solid var(--border);
-  }
-
-  .section-header {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 32px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .section-num {
-    font-family: 'Playfair Display', serif;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--leaf);
-  }
-
-  .section-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 22px;
-    color: var(--text-main);
-    font-weight: 600;
-  }
-
-  /* Devis Section (Maintenant en bas) */
-  #devis-section {
-    background: linear-gradient(135deg, rgba(122,32,33,0.03), rgba(122,32,33,0.08));
-    border: 1px solid rgba(122,32,33,0.15);
-    border-left: 4px solid var(--accent);
-    padding: 24px 40px;
-    margin-top: 48px;
-    display: none;
-  }
-
-  #devis-amount {
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--accent);
-    font-family: 'Playfair Display', serif;
-  }
-
-  #devis-details {
-    margin-top: 12px;
-    font-size: 14px;
-    color: var(--muted);
-    line-height: 1.8;
-  }
-
-  /* Questions */
-  .question { margin-bottom: 32px; }
-  .question:last-child { margin-bottom: 0; }
-  .question label { display: block; font-size: 15px; font-weight: 600; color: var(--text-main); margin-bottom: 6px; }
-  .question .hint { display: block; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
-
-  /* Inputs */
-  input[type="text"], input[type="email"], textarea {
-    width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text-main);
-    font-family: 'Inter', sans-serif; font-size: 15px; padding: 14px 16px; border-radius: var(--radius);
-    outline: none; transition: all 0.2s;
-  }
-  input[type="text"]:focus, input[type="email"]:focus, textarea:focus {
-    border-color: var(--accent); box-shadow: 0 0 0 4px rgba(122,32,33,0.08); background: var(--surface);
-  }
-  textarea { resize: vertical; min-height: 100px; }
-
-  /* Radio & Checkbox custom */
-  .options-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-  .options-list { display: flex; flex-direction: column; gap: 12px; }
-  .opt { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; transition: all 0.2s; background: var(--surface); user-select: none; }
-  .opt:hover { border-color: var(--leaf-light); background: rgba(91, 112, 83, 0.02); }
-  .opt input { display: none; }
-  .opt-dot, .opt-check { width: 18px; height: 18px; border: 2px solid #D1CFC9; flex-shrink: 0; position: relative; transition: all 0.2s; margin-top: 2px; }
-  .opt-dot { border-radius: 50%; }
-  .opt-check { border-radius: 4px; }
-  .opt input:checked ~ .opt-dot { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 3px var(--surface); }
-  .opt input:checked ~ .opt-check { border-color: var(--leaf); background: var(--leaf); }
-  .opt input:checked ~ .opt-check::after { content: '✓'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 11px; color: white; font-weight: bold; }
-  .opt-text { display: flex; flex-direction: column; }
-  .opt-title { font-size: 14px; font-weight: 500; color: var(--text-main); transition: color 0.2s; }
-  .opt-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .opt input:checked ~ .opt-text .opt-title { color: var(--accent); }
-
-  /* Progress */
-  .progress-bar { position: fixed; top: 0; left: 0; height: 4px; background: linear-gradient(90deg, var(--leaf), var(--accent)); transition: width 0.4s ease; z-index: 100; }
-
-  /* Submit Area */
-  .submit-area {
-    margin-top: 24px;
-    text-align: center;
-    background: var(--surface);
-    padding: 32px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
-  }
-
-  .btn-export {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    font-family: 'Inter', sans-serif;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-    background: var(--accent);
-    color: white;
-    border: none;
-    border-radius: 30px;
-    padding: 16px 40px;
-    box-shadow: 0 4px 14px rgba(122,32,33,0.3);
-  }
-
-  .btn-export:hover { 
-    background: var(--accent-light); 
-    transform: translateY(-2px); 
-    box-shadow: 0 6px 20px rgba(122,32,33,0.4);
-  }
-
-  .required { color: var(--accent); margin-left: 2px; }
-
-  /* ===== PRINT STYLES ===== */
-  @media print {
-    body { background: white; color: black; }
-    body::before { display: none; }
-    .container { padding: 0; max-width: 100%; margin: 0; box-shadow: none; }
-    .progress-bar, .submit-area, .hint, .opt-desc { display: none; }
-    .section { break-inside: avoid; border: none; box-shadow: none; padding: 10px 0; margin-bottom: 20px; border-bottom: 1px solid #ccc; }
-    .section-header { border-bottom: 2px solid black; padding-bottom: 5px; }
-    
-    /* Cacher les options non cochées à l'impression */
-    .opt { border: none; padding: 5px 0; display: none; }
-    .opt:has(input:checked) { display: flex; }
-    
-    #devis-section { display: block !important; border: 2px solid black; break-inside: avoid; page-break-before: always; }
-    
-    textarea, input[type="text"], input[type="email"] { border: 1px solid #ccc; resize: none; overflow: hidden; }
-  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:1rem; font:16px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+  h1 { font-size:1.1rem; margin:0 0 .25rem; }
+  .sub { color:var(--mut); font-size:.85rem; margin:0 0 1rem; }
+  .verdict { padding:1rem; border-radius:.6rem; font-weight:700; font-size:1.15rem; text-align:center; margin-bottom:1rem; }
+  .ok   { background:#0a7; color:#fff; }
+  .lost { background:#c22; color:#fff; }
+  .wait { background:var(--card); color:var(--mut); }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  td { padding:.5rem .25rem; border-bottom:1px solid var(--line); vertical-align:top; }
+  td:first-child { color:var(--mut); width:48%; }
+  td:last-child { font-variant-numeric:tabular-nums; word-break:break-word; }
+  button { width:100%; padding:.9rem; margin-top:1rem; font-size:1rem; border:1px solid var(--line);
+           border-radius:.5rem; background:var(--card); color:var(--fg); }
+  .note { margin-top:1.25rem; font-size:.78rem; color:var(--mut); }
+  code { font-size:.85em; }
 </style>
 </head>
 <body>
 
-<div class="progress-bar" id="progress"></div>
+<h1>Épreuve du hors ligne</h1>
+<p class="sub">Page de test jetable. Aucune donnée métier.</p>
 
-<div class="container">
+<div id="verdict" class="verdict wait">lecture…</div>
+<table id="tbl"></table>
+<button id="log">Journaliser cette ouverture</button>
 
-  <div class="header">
-    <div class="tag">Cadrage UX & Architecture</div>
-    <h1>Application <em>Médiathèque Vigne</em></h1>
-    <p class="subtitle">Afin de concevoir la meilleure solution technique, nous devons comprendre vos utilisateurs, leurs contextes d'usage et vos enjeux globaux.</p>
-  </div>
-
-  <form id="form">
-
-    <div class="section">
-      <div class="section-header">
-        <span class="section-num">01.</span>
-        <span class="section-title">Utilisateurs & Contexte d'usage</span>
-      </div>
-
-      <div class="question">
-        <label>Qui seront les utilisateurs principaux de l'application ? <span class="required">*</span></label>
-        <span class="hint">Cela impacte le ton, l'accessibilité et la nécessité du multilingue.</span>
-        <div class="options-grid">
-          <label class="opt"><input type="checkbox" name="cibles" value="chef_culture" data-cost="0"><div class="opt-check"></div><div class="opt-text"><span class="opt-title">Chefs de culture / Décideurs</span></div></label>
-          <label class="opt"><input type="checkbox" name="cibles" value="techniciens" data-cost="0"><div class="opt-check"></div><div class="opt-text"><span class="opt-title">Techniciens / Conseillers</span></div></label>
-          <label class="opt"><input type="checkbox" name="cibles" value="saisonniers" data-cost="400"><div class="opt-check"></div><div class="opt-text"><span class="opt-title">Ouvriers / Saisonniers</span><span class="opt-desc">Nécessite une UI très visuelle / Multilingue</span></div></label>
-          <label class="opt"><input type="checkbox" name="cibles" value="grand_public" data-cost="800"><div class="opt-check"></div><div class="opt-text"><span class="opt-title">Grand public / Étudiants</span><span class="opt-desc">Enjeux de vulgarisation & accessibilité</span></div></label>
-        </div>
-      </div>
-
-      <div class="question">
-        <label>Quel est l'environnement matériel d'utilisation ? <span class="required">*</span></label>
-        <div class="options-list">
-          <label class="opt">
-            <input type="radio" name="environnement" value="terrain_difficile" data-cost="300">
-            <div class="opt-dot"></div>
-            <div class="opt-text">
-              <span class="opt-title">Terrain en conditions réelles (Mobile)</span>
-              <span class="opt-desc">Plein soleil, port de gants, besoin d'une interface très contrastée et de gros boutons.</span>
-            </div>
-          </label>
-          <label class="opt">
-            <input type="radio" name="environnement" value="bureau_etude" data-cost="0">
-            <div class="opt-dot"></div>
-            <div class="opt-text">
-              <span class="opt-title">Bureau / Formation (Tablette & PC)</span>
-              <span class="opt-desc">Environnement calme, interface riche en informations.</span>
-            </div>
-          </label>
-          <label class="opt">
-            <input type="radio" name="environnement" value="mixte" data-cost="400">
-            <div class="opt-dot"></div>
-            <div class="opt-text">
-              <span class="opt-title">Hybride</span>
-              <span class="opt-desc">Adaptation dynamique et fluide selon le support (Responsive avancé).</span>
-            </div>
-          </label>
-        </div>
-      </div>
-
-      <div class="question">
-        <label>L'application doit-elle fonctionner sans connexion internet ? <span class="required">*</span></label>
-        <span class="hint">Le mode hors-ligne intégral nécessite une architecture de synchronisation complexe.</span>
-        <div class="options-list">
-          <label class="opt">
-            <input type="radio" name="offline" value="total" data-cost="1500">
-            <div class="opt-dot"></div>
-            <div class="opt-text">
-              <span class="opt-title">Oui, hors-ligne total (Indispensable)</span>
-              <span class="opt-desc">Toutes les photos et données doivent être stockées sur l'appareil.</span>
-            </div>
-          </label>
-          <label class="opt">
-            <input type="radio" name="offline" value="cache" data-cost="600">
-            <div class="opt-dot"></div>
-            <div class="opt-text">
-              <span class="opt-title">Mode "Cache" intelligent</span>
-              <span class="opt-desc">Garde en mémoire uniquement les fiches récemment consultées.</span>
-            </div>
-          </label>
-          <label class="opt">
-            <input type="radio" name="offline" value="non" data-cost="0">
-            <div class="opt-dot"></div>
-            <div class="opt-text">
-              <span class="opt-title">Non, toujours connecté</span>
-            </div>
-          </label>
-        </div>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-header">
-        <span class="section-num">02.</span>
-        <span class="section-title">Écosystème Technique</span>
-      </div>
-
-      <div class="question">
-        <label>L'application doit-elle se brancher à des outils ou données externes ? <span class="required">*</span></label>
-        <div class="options-grid">
-          <label class="opt"><input type="checkbox" name="integrations" value="meteo" data-cost="600"><div class="opt-check"></div><div class="opt-text"><span class="opt-title">API Météo locale</span></div></label>
-          <label class="opt"><input type="checkbox" name="integrations" value="erp" data-cost="1800"><div class="opt-check"></div><div class="opt-text"><span class="opt-title">ERP Viticole / OAD</span></div></label>
-          <label class="opt"><input type="checkbox" name="integrations" value="capteurs" data-cost="1200"><div class="opt-check"></div><div class="opt-text"><span class="opt-title">Capteurs IoT (stations météo)</span></div></label>
-          <label class="opt"><input type="checkbox" name="integrations" value="aucune" data-cost="0"><div class="opt-check"></div><div class="opt-text"><span class="opt-title">Aucune, base autonome</span></div></label>
-        </div>
-      </div>
-
-      <div class="question">
-        <label>Souhaitez-vous intégrer une cartographie / géolocalisation ?</label>
-        <span class="hint">Impact juridique (RGPD) potentiel si on localise une exploitation.</span>
-        <div class="options-list">
-          <label class="opt">
-            <input type="radio" name="geoloc" value="oui_precis" data-cost="1800">
-            <div class="opt-dot"></div>
-            <div class="opt-text">
-              <span class="opt-title">Oui, cartographie précise (Points GPS)</span>
-              <span class="opt-desc">Pour géolocaliser précisément un signalement dans la parcelle.</span>
-            </div>
-          </label>
-          <label class="opt">
-            <input type="radio" name="geoloc" value="oui_anonyme" data-cost="900">
-            <div class="opt-dot"></div>
-            <div class="opt-text">
-              <span class="opt-title">Oui, cartographie zonale macro</span>
-              <span class="opt-desc">Donne une tendance régionale (ex: Pression Mildiou en Champagne).</span>
-            </div>
-          </label>
-          <label class="opt">
-            <input type="radio" name="geoloc" value="non" data-cost="0">
-            <div class="opt-dot"></div>
-            <div class="opt-text">
-              <span class="opt-title">Non, outil de consultation pure</span>
-            </div>
-          </label>
-        </div>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-header">
-        <span class="section-num">03.</span>
-        <span class="section-title">Contenus & Administration</span>
-      </div>
-
-      <div class="question">
-        <label>Où en êtes-vous dans la production des contenus (Textes, Photos des maladies) ? <span class="required">*</span></label>
-        <div class="options-list">
-          <label class="opt"><input type="radio" name="assets" value="prets" data-cost="0"><div class="opt-dot"></div><div class="opt-text"><span class="opt-title">Tout est prêt et structuré</span><span class="opt-desc">Nous avons une base de données ou un Drive organisé.</span></div></label>
-          <label class="opt"><input type="radio" name="assets" value="partiel" data-cost="400"><div class="opt-dot"></div><div class="opt-text"><span class="opt-title">En cours d'acquisition</span><span class="opt-desc">Il faudra faire des mises à jour régulières au fil de la saison.</span></div></label>
-          <label class="opt"><input type="radio" name="assets" value="besoin_aide" data-cost="1500"><div class="opt-dot"></div><div class="opt-text"><span class="opt-title">Rien n'est fait</span><span class="opt-desc">Besoin d'aide pour sourcer/acheter/organiser les médias.</span></div></label>
-        </div>
-      </div>
-
-      <div class="question">
-        <label>À quelle fréquence prévoyez-vous de modifier les fiches de l'appli ? <span class="required">*</span></label>
-        <span class="hint">Cela détermine si l'on construit un système connecté à un CMS (outil d'admin).</span>
-        <div class="options-list">
-          <label class="opt"><input type="radio" name="frequence_maj" value="statique" data-cost="0"><div class="opt-dot"></div><div class="opt-text"><span class="opt-title">Très rarement (1 à 2 fois par an)</span><span class="opt-desc">Mise à jour technique (coût de création réduit).</span></div></label>
-          <label class="opt"><input type="radio" name="frequence_maj" value="cms_simple" data-cost="1200"><div class="opt-dot"></div><div class="opt-text"><span class="opt-title">Régulièrement (Mensuel)</span><span class="opt-desc">Besoin d'une interface d'administration autonome.</span></div></label>
-        </div>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-header">
-        <span class="section-num">04.</span>
-        <span class="section-title">Coordonnées & Enveloppe</span>
-      </div>
-
-      <div class="question">
-        <label>Votre budget prévisionnel de lancement ? <span class="required">*</span></label>
-        <div class="options-grid">
-          <label class="opt"><input type="radio" name="budget" value="4-8k"><div class="opt-dot"></div><div class="opt-text"><span class="opt-title">4 000 – 8 000 € (MVP)</span></div></label>
-          <label class="opt"><input type="radio" name="budget" value="8-15k"><div class="opt-dot"></div><div class="opt-text"><span class="opt-title">8 000 – 15 000 €</span></div></label>
-          <label class="opt"><input type="radio" name="budget" value="15-25k"><div class="opt-dot"></div><div class="opt-text"><span class="opt-title">15 000 – 25 000 €</span></div></label>
-          <label class="opt"><input type="radio" name="budget" value="25k+"><div class="opt-dot"></div><div class="opt-text"><span class="opt-title">+ de 25 000 €</span></div></label>
-        </div>
-      </div>
-
-      <div class="options-grid" style="gap: 16px;">
-        <div class="question" style="margin:0;">
-          <label>Votre nom</label>
-          <input type="text" name="nom" placeholder="Prénom Nom">
-        </div>
-        <div class="question" style="margin:0;">
-          <label>Votre email</label>
-          <input type="email" name="email" placeholder="contact@domaine.fr">
-        </div>
-      </div>
-    </div>
-
-    <div id="devis-section">
-      <div style="font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--accent-light); margin-bottom: 8px;">
-        Estimation de l'architecture
-      </div>
-      <div id="devis-amount">Calcul en cours...</div>
-      <div id="devis-details"></div>
-    </div>
-
-    <div class="submit-area">
-      <p style="color: var(--muted); margin-bottom: 24px; font-size: 14px;">
-        Une fois le formulaire rempli, veuillez le télécharger en PDF et nous l'envoyer par email pour démarrer l'étude.
-      </p>
-      <button type="button" class="btn-export" onclick="window.print()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-        Générer et télécharger le PDF
-      </button>
-    </div>
-
-  </form>
-
-</div>
+<p class="note">
+  <strong>Protocole.</strong> Ajouter à l'écran d'accueil, ouvrir depuis l'icône, passer en mode avion,
+  rouvrir. Puis <strong>ne plus y toucher pendant 7 à 10 jours</strong> — chaque ouverture remet le
+  compteur d'inactivité à zéro et détruit la mesure.
+</p>
 
 <script>
-let baseCost = 3000; 
+// Offline-durability probe. Measures whether locally stored data survives OS eviction
+// policies after a long period of inactivity, on a real device.
 
-function updateDevis() {
-  let total = baseCost;
-  const details = [`Socle applicatif natif ou PWA : ${baseCost} €`];
+const DB = 'epreuve', STORE = 'kv', KEY = 'etat';
+const FILLER_MB = 2;
 
-  document.querySelectorAll('input[data-cost]:checked').forEach(input => {
-    const cost = parseInt(input.dataset.cost);
-    if (cost > 0) {
-      const label = input.closest('.opt').querySelector('.opt-title').textContent.trim();
-      total += cost;
-      details.push(`+ ${label} : +${cost} €`);
-    }
+const $ = (id) => document.getElementById(id);
+const rows = [];
+function row(k, v) { rows.push([k, v]); }
+function render() {
+  $('tbl').innerHTML = rows
+    .map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`)
+    .join('');
+}
+
+function openDb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(STORE);
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
   });
+}
+function get(db, key) {
+  return new Promise((res, rej) => {
+    const r = db.transaction(STORE, 'readonly').objectStore(STORE).get(key);
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+function put(db, key, val) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put(val, key);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
 
-  const devisAmount = document.getElementById('devis-amount');
-  const devisDetails = document.getElementById('devis-details');
-  if (devisAmount && devisDetails) {
-    devisAmount.textContent = `${total.toLocaleString()} € HT`;
-    devisDetails.innerHTML = details.join('<br>');
+// Real payload, so that survival means "2 MB survived", not "12 bytes survived".
+function filler(mb) {
+  const buf = new Uint8Array(mb * 1024 * 1024);
+  crypto.getRandomValues(buf.subarray(0, 65536));
+  for (let i = 65536; i < buf.length; i += 65536) buf.copyWithin(i, 0, 65536);
+  return buf;
+}
+
+function displayMode() {
+  if (window.navigator.standalone === true) return 'installée (iOS)';
+  if (matchMedia('(display-mode: standalone)').matches) return 'installée (standalone)';
+  if (matchMedia('(display-mode: fullscreen)').matches) return 'installée (plein écran)';
+  return 'onglet navigateur';
+}
+
+const fmt = (d) => new Date(d).toLocaleString('fr-FR');
+const mo = (n) => (n == null ? '?' : (n / 1048576).toFixed(1) + ' Mo');
+
+(async function main() {
+  let db, etat = null, erreur = null;
+  try {
+    db = await openDb();
+    etat = await get(db, KEY);
+  } catch (e) {
+    erreur = e && e.message ? e.message : String(e);
   }
 
-  document.getElementById('devis-section').style.display = 'block';
-}
+  const neuf = !etat;
+  const now = Date.now();
 
-function updateProgress() {
-  const inputs = document.querySelectorAll('input, textarea');
-  let filled = 0, total = 0;
-  const seen = new Set();
-  
-  inputs.forEach(inp => {
-    if (inp.type === 'radio' || inp.type === 'checkbox') {
-      const key = inp.name;
-      if (!seen.has(key)) { seen.add(key); total++; }
-      if (inp.checked && !seen.has(key + '_done')) { seen.add(key + '_done'); filled++; }
-    } else if (inp.tagName === 'TEXTAREA' || inp.type === 'text' || inp.type === 'email') {
-      total++;
-      if (inp.value.trim()) filled++;
+  // Verdict is computed BEFORE any re-creation, so a wipe can never hide behind a rewrite.
+  if (erreur) {
+    $('verdict').className = 'verdict lost';
+    $('verdict').textContent = 'BASE INACCESSIBLE';
+  } else if (neuf) {
+    $('verdict').className = 'verdict lost';
+    $('verdict').textContent = 'AUCUNE DONNÉE — 1er lancement, ou PERDUES';
+  } else {
+    const jours = (now - etat.premier) / 86400000;
+    $('verdict').className = 'verdict ok';
+    $('verdict').textContent = `DONNÉES INTACTES — ${jours.toFixed(1)} jour(s)`;
+  }
+
+  if (neuf && !erreur) {
+    etat = { premier: now, id: Math.random().toString(36).slice(2, 10), ouvertures: [], remplissage: null };
+    try {
+      etat.remplissage = filler(FILLER_MB);
+    } catch (e) {
+      etat.remplissage = null;
+      row('remplissage', 'ÉCHEC : ' + e.message);
     }
-  });
-  const pct = Math.round((filled / total) * 100);
-  document.getElementById('progress').style.width = pct + '%';
+  }
+  if (etat) {
+    etat.ouvertures = (etat.ouvertures || []).concat([now]).slice(-40);
+    try { await put(db, KEY, etat); } catch (e) { erreur = erreur || e.message; }
+  }
+
+  // Persistence: without it, iOS/Android may evict the origin under storage pressure.
+  let persist = 'non demandé';
+  try {
+    if (navigator.storage && navigator.storage.persist) {
+      const deja = await navigator.storage.persisted();
+      persist = deja ? 'ACCORDÉE (déjà)' : ((await navigator.storage.persist()) ? 'ACCORDÉE' : 'REFUSÉE');
+    } else {
+      persist = 'API absente';
+    }
+  } catch (e) { persist = 'erreur : ' + e.message; }
+
+  let quota = '?', usage = '?';
+  try {
+    if (navigator.storage && navigator.storage.estimate) {
+      const est = await navigator.storage.estimate();
+      quota = mo(est.quota); usage = mo(est.usage);
+    }
+  } catch (e) { /* estimate unsupported */ }
+
+  const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+
+  row('mode d\'affichage', displayMode());
+  row('servie par le cache local', sw ? 'OUI — le hors ligne fonctionne' : 'NON (1re visite, ou SW inactif)');
+  row('réseau au chargement', navigator.onLine ? 'en ligne' : 'HORS LIGNE');
+  row('1er lancement', etat ? fmt(etat.premier) : '—');
+  row('identifiant de série', etat ? etat.id : '—');
+  row('ouvertures enregistrées', etat ? etat.ouvertures.length : '—');
+  row('dernière ouverture avant celle-ci', etat && etat.ouvertures.length > 1 ? fmt(etat.ouvertures[etat.ouvertures.length - 2]) : '—');
+  row('taille du remplissage', etat && etat.remplissage ? mo(etat.remplissage.length) : 'absent');
+  row('stockage persistant', persist);
+  row('usage / quota', usage + ' / ' + quota);
+  row('erreur', erreur || 'aucune');
+  render();
+
+  $('log').onclick = async () => {
+    try {
+      etat.ouvertures = etat.ouvertures.concat([Date.now()]).slice(-40);
+      await put(db, KEY, etat);
+      $('log').textContent = 'écriture réussie à ' + new Date().toLocaleTimeString('fr-FR');
+    } catch (e) {
+      $('log').textContent = 'ÉCHEC D\'ÉCRITURE : ' + e.message;
+    }
+  };
+})();
+
+// Relative scope: the page must work from a GitHub Pages subpath, not only from a domain root.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
 }
-
-document.querySelectorAll('input, textarea').forEach(el => {
-  el.addEventListener('change', () => {
-    updateProgress();
-    updateDevis();
-  });
-});
-
-window.addEventListener('load', () => {
-  updateProgress();
-  updateDevis();
-});
 </script>
-
 </body>
 </html>
